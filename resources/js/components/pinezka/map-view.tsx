@@ -14,6 +14,7 @@ interface Props {
     onPick: (point: Coordinate) => void;
     onSelect: (id: string) => void;
     onError: (message: string) => void;
+    onMovePoint: (index: number, point: Coordinate) => void;
 }
 function Events({ focus, picking, onPick }: Pick<Props, 'focus' | 'picking' | 'onPick'>) {
     const map = useMapEvents({
@@ -27,6 +28,7 @@ function Events({ focus, picking, onPick }: Pick<Props, 'focus' | 'picking' | 'o
     return null;
 }
 export default function MapView(props: Props) {
+    const lastMarkerDrag = useRef(0);
     return (
         <MapContainer center={[52.231, 21.022]} zoom={13} zoomControl={false} className={props.picking ? 'pinezka-map picking' : 'pinezka-map'}>
             <TileLayer
@@ -34,7 +36,13 @@ export default function MapView(props: Props) {
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 eventHandlers={{ tileerror: () => props.onError('Nie udało się pobrać fragmentu mapy. Sprawdź połączenie z internetem.') }}
             />
-            <Events focus={props.focus} picking={props.picking} onPick={props.onPick} />
+            <Events
+                focus={props.focus}
+                picking={props.picking}
+                onPick={(point) => {
+                    if (Date.now() - lastMarkerDrag.current > 500) props.onPick(point);
+                }}
+            />
             {props.places.map((place) => (
                 <Marker
                     key={place.id}
@@ -64,6 +72,18 @@ export default function MapView(props: Props) {
                 <Marker
                     key={index}
                     position={point}
+                    title={`Punkt ${index + 1} — przeciągnij, aby przesunąć`}
+                    draggable={props.picking}
+                    eventHandlers={{
+                        dragstart: () => {
+                            lastMarkerDrag.current = Infinity;
+                        },
+                        dragend: (event) => {
+                            lastMarkerDrag.current = Date.now();
+                            const position = (event.target as L.Marker).getLatLng();
+                            props.onMovePoint(index, [position.lat, position.lng]);
+                        },
+                    }}
                     icon={L.divIcon({ className: 'route-point', html: `<span>${index + 1}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] })}
                 />
             ))}
