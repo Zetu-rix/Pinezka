@@ -1469,3 +1469,78 @@
 .pn-form-footer {
     flex-wrap: wrap;
 }
+.pn-account-label,
+.pn-account-mobile {
+    display: none;
+}
+.pn-account-mobile {
+    position: relative;
+    order: 3;
+    z-index: 1000;
+}
+.pn-account-mobile summary {
+    cursor: pointer;
+    list-style: none;
+}
+.pn-account-mobile summary::-webkit-details-marker {
+    display: none;
+}
+.pn-account-mobile summary:focus-visible {
+    outline: 3px solid #d9a86c;
+    outline-offset: 3px;
+    border-radius: 50%;
+}
+.pn-account-mobile > div {
+    position: absolute;
+    right: 0;
+    top: 42px;
+    background: #fffefa;
+    border: 1px solid #e1e8d8;
+    border-radius: 9px;
+    min-width: 210px;
+    padding: 13px;
+    box-shadow: 0 7px 30px #23331e20;
+}
+.pn-account-mobile > div > strong {
+    display: block;
+    font-size: 12px;
+    padding: 5px 7px 12px;
+    overflow-wrap: anywhere;
+}
+.pn-account-mobile > div > a,
+.pn-account-mobile > div > button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    background: none;
+    color: #6b805b;
+    font-size: 12px;
+    padding: 9px 7px;
+    width: 100%;
+    text-align: left;
+}
+.pn-account-mobile > div > a:hover,
+.pn-account-mobile > div > button:hover {
+    background: #f1f5ea;
+    border-radius: 5px;
+}
+.pn-account-mobile .pn-account-label {
+    display: inline;
+}
+@media (max-width: 900px) {
+    .pn-account-mobile {
+        display: block;
+    }
+    .pn-header {
+        gap: 10px;
+    }
+    .pn-header .pn-demo {
+        margin-left: auto;
+    }
+    .pn-account-mobile .pn-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+}

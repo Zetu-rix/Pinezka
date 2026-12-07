@@ -33,6 +33,8 @@ Po rejestracji lub logowaniu otwórz `/dashboard`. Do bieżącej pracy z odświe
 
 ## Funkcje aplikacji
 
+- Strona startowa oraz polskie ekrany logowania, rejestracji, odzyskiwania hasła i potwierdzania adresu e-mail.
+- Menu konta na telefonie z ustawieniami profilu i wylogowaniem.
 - Mapa z pinezkami, przybliżaniem i lokalizacją za zgodą użytkownika.
 - Tworzenie, edycja i usuwanie miejsc; wyszukiwanie i filtrowanie kategorii.
 - Do 4 zdjęć JPG, PNG lub WebP na miejsce; zdjęcia pomniejszane przed zapisem.
@@ -45,6 +47,8 @@ Po rejestracji lub logowaniu otwórz `/dashboard`. Do bieżącej pracy z odświe
 - Zakładka Udostępnione pokazuje otrzymane miejsca i trasy na mapie, z nazwą właściciela, tylko do odczytu.
 
 Trasy łączą punkty prostymi odcinkami. Nie wyznaczają przebiegu po drogach.
+
+Domyślny język aplikacji to polski (`APP_LOCALE=pl`). Pliki tłumaczeń zawierają komunikaty logowania i podstawowej walidacji formularzy konta. W konfiguracji deweloperskiej `MAIL_MAILER=log` zapisuje wiadomości do logu zamiast wysyłać je na pocztę. Rzeczywista wysyłka linków wymaga konfiguracji poczty w prywatnym `.env`.
 
 Dashboard `/dashboard` wymaga zalogowania i nie pobiera danych z localStorage. Nowe konto rozpoczyna pracę z pustą mapą. Właściciel może zmieniać swoje miejsca i trasy; zaakceptowany znajomy otrzymuje dostęp do odczytu tylko wskazanych mu elementów. Sesję i ochronę CSRF zapewnia Laravel. Zapis zmienia pojedynczy rekord, a nie całą kolekcję. Dane zapisane wcześniej w demonstracji przeglądarkowej nie są automatycznie importowane.
 

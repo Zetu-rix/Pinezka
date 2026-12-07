@@ -1,6 +1,6 @@
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { LogOut } from 'lucide-react';
+import { LogOut, Settings } from 'lucide-react';
 import Pinezka from '../components/pinezka/pinezka';
 
 export default function Dashboard() {
@@ -14,9 +14,16 @@ export default function Dashboard() {
                 name={auth.user.name}
                 serverMode
                 account={
-                    <Link href="/logout" method="post" as="button" aria-label="Wyloguj">
-                        <LogOut size={18} />
-                    </Link>
+                    <>
+                        <Link href="/settings/profile" aria-label="Ustawienia konta">
+                            <Settings size={18} />
+                            <span className="pn-account-label">Ustawienia konta</span>
+                        </Link>
+                        <Link href="/logout" method="post" as="button" aria-label="Wyloguj">
+                            <LogOut size={18} />
+                            <span className="pn-account-label">Wyloguj</span>
+                        </Link>
+                    </>
                 }
             />
         </>

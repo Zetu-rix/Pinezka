@@ -373,6 +373,17 @@ export default function Pinezka({
             </aside>
             <main className="pn-main">
                 <header className="pn-header">
+                    {serverMode && (
+                        <details className="pn-account-mobile">
+                            <summary aria-label="Menu konta" title="Menu konta">
+                                <span className="pn-avatar">{name.slice(0, 1).toUpperCase()}</span>
+                            </summary>
+                            <div>
+                                <strong>{name}</strong>
+                                {account}
+                            </div>
+                        </details>
+                    )}
                     <div className="pn-breadcrumb">
                         Moja przestrzeń <ChevronRight size={14} />
                         <span>{tabs.find((t) => t.id === tab)?.label}</span>
