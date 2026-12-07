@@ -36,7 +36,7 @@ Po rejestracji lub logowaniu otwórz `/dashboard`. Do bieżącej pracy z odświe
 - Mapa z pinezkami, przybliżaniem i lokalizacją za zgodą użytkownika.
 - Tworzenie, edycja i usuwanie miejsc; wyszukiwanie i filtrowanie kategorii.
 - Do 4 zdjęć JPG, PNG lub WebP na miejsce; zdjęcia pomniejszane przed zapisem.
-- Tworzenie i usuwanie tras przez zaznaczanie punktów; cofanie ostatniego punktu.
+- Tworzenie, edycja i usuwanie tras; przesuwanie pinezek oraz zmiana kolejności punktów.
 - Dashboard zapisuje miejsca i trasy przez Laravel w bazie danych konta użytkownika.
 - Zdjęcia trafiają do prywatnego magazynu plików i są odczytywane po sprawdzeniu właściciela.
 - Obsługa błędów odczytu, zapisu i wygasłej sesji oraz układ mobilny.
@@ -56,7 +56,7 @@ Schemat migracji przygotowano pod MySQL. Automatyczne testy używają osobnej ba
 
 Znajomość wymaga akceptacji odbiorcy zaproszenia. Usunięcie znajomego usuwa wszystkie wzajemne udostępnienia, które nie wracają po ponownym dodaniu. Odbiorcy nie mogą edytować, usuwać ani przekazywać dalej cudzych rekordów. Zdjęcia przy każdym odczycie wymagają aktualnego udostępnienia i zaakceptowanej znajomości; odpowiedzi mają nagłówek `Cache-Control: private, no-store`. Cofnięcie dostępu uniemożliwia kolejne odczyty z serwera, ale nie usuwa już pobranych przez odbiorcę plików. Listy znajomych i udostępnień można odświeżyć przyciskiem; nie ma powiadomień w czasie rzeczywistym.
 
-Trasy można tworzyć i usuwać w interfejsie; backend udostępnia również endpoint ich edycji.
+Trasy można tworzyć, edytować i usuwać w interfejsie. W edytorze można przesuwać numerowane pinezki na mapie, dodawać i usuwać punkty oraz zmieniać ich kolejność strzałkami. Formularz pozwala zmienić nazwę i opis. Anulowanie porzuca szkic, a zapis aktualizuje istniejącą trasę z zachowaniem jej udostępnień. Trasa wymaga od 2 do 500 punktów.
 
 Mapa wymaga internetu. Publiczne kafelki OpenStreetMap służą tutaj do lekkiego podglądu deweloperskiego. Przed publikacją należy dobrać dostawcę i sprawdzić warunki oraz limity: https://operations.osmfoundation.org/policies/tiles/ . Oznaczenie źródła mapy jest widoczne na mapie.
 

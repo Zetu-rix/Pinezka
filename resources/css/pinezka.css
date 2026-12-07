@@ -1402,3 +1402,70 @@
 .pn-detail-actions {
     flex-wrap: wrap;
 }
+.pn-route-editor {
+    padding: 12px 5px;
+}
+.pn-route-editor > h3 {
+    font-size: 13px;
+    margin: 0 0 9px;
+}
+.pn-route-editor > p {
+    font-size: 11px;
+    color: #89977d;
+    line-height: 1.7;
+}
+.pn-route-stop {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border-bottom: 1px solid #e8eddf;
+    padding: 13px 0;
+}
+.pn-stop-position {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: #536e42;
+}
+.pn-stop-position > span {
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #d78c59;
+    color: white;
+    font-size: 10px;
+}
+.pn-stop-position strong {
+    display: block;
+    font-size: 11px;
+}
+.pn-stop-position small {
+    display: block;
+    color: #94a187;
+    font-size: 9px;
+}
+.pn-stop-actions {
+    display: flex;
+    gap: 3px;
+}
+.pn-stop-actions button {
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 4px;
+    background: #f0f4e9;
+    color: #82966f;
+    padding: 6px;
+}
+.pn-form-footer {
+    flex-wrap: wrap;
+}

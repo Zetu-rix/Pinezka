@@ -26,7 +26,8 @@ import {
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import '../../../css/pinezka.css';
 import { collectionRequest, saveCollectionChange } from './api';
-import { categoryColors, initialCollection, type Category, type Collection, type Coordinate, type Place } from './types';
+import RouteEditor from './route-editor';
+import { categoryColors, initialCollection, type Category, type Collection, type Coordinate, type Place, type Trail } from './types';
 
 import { FriendsPanel, SharedPanel, SharingDialog, type ShareTarget } from './social';
 
@@ -97,6 +98,9 @@ export default function Pinezka({
     const [draft, setDraft] = useState<Coordinate[]>([]);
     const [modal, setModal] = useState<'place' | 'route' | null>(null);
     const [editing, setEditing] = useState<Place | null>(null);
+    const [editingTrail, setEditingTrail] = useState<Trail | null>(null);
+    const [routeName, setRouteName] = useState('');
+    const [routeDescription, setRouteDescription] = useState('');
     const [photos, setPhotos] = useState<string[]>([]);
     const [photoBusy, setPhotoBusy] = useState(false);
     const [toast, setToast] = useState('');
@@ -182,6 +186,9 @@ export default function Pinezka({
     );
     const shownTrails = data.trails.filter((t) => t.name.toLocaleLowerCase('pl').includes(query.toLocaleLowerCase('pl')));
     function begin(kind: 'place' | 'route') {
+        setEditingTrail(null);
+        setRouteName('');
+        setRouteDescription('');
         setSelected(null);
         setEditing(null);
         setPhotos([]);
@@ -190,6 +197,9 @@ export default function Pinezka({
         setTab(kind === 'place' ? 'places' : 'trails');
     }
     function cancel() {
+        setEditingTrail(null);
+        setRouteName('');
+        setRouteDescription('');
         setModal(null);
         setMode('browse');
         setDraft([]);
@@ -200,7 +210,24 @@ export default function Pinezka({
         if (mode === 'place') {
             setDraft([point]);
             setModal('place');
-        } else if (mode === 'route') setDraft((points) => [...points, point]);
+        } else if (mode === 'route') {
+            if (draft.length >= 500) {
+                notice('Trasa może mieć maksymalnie 500 punktów.');
+                return;
+            }
+            setDraft((points) => [...points, point]);
+        }
+    }
+    function editTrail(trail: Trail) {
+        setEditing(null);
+        setSelected(null);
+        setEditingTrail(trail);
+        setRouteName(trail.name);
+        setRouteDescription(trail.description);
+        setDraft(trail.points.map((point) => [...point]));
+        setMode('route');
+        setTab('trails');
+        setFocus([...trail.points[0]]);
     }
     function selectPlace(id: string) {
         const place = [...data.places, ...(data.sharedPlaces ?? [])].find((p) => p.id === id);
@@ -235,7 +262,14 @@ export default function Pinezka({
             notice(serverMode ? 'Miejsce zapisane na Twoim koncie.' : 'Miejsce zapisane w tej przeglądarce.');
         } else {
             if (draft.length < 2) return;
-            if (!(await persist({ ...data, trails: [...data.trails, { id: crypto.randomUUID(), name: title, description, points: draft }] }))) return;
+            const trail: Trail = { ...editingTrail, id: editingTrail?.id || crypto.randomUUID(), name: title, description, points: draft };
+            if (
+                !(await persist({
+                    ...data,
+                    trails: editingTrail ? data.trails.map((item) => (item.id === editingTrail.id ? trail : item)) : [...data.trails, trail],
+                }))
+            )
+                return;
             cancel();
             notice(serverMode ? 'Trasa zapisana na Twoim koncie.' : 'Trasa zapisana w tej przeglądarce.');
         }
@@ -369,7 +403,11 @@ export default function Pinezka({
                         </p>
                     </div>
                     {(tab === 'places' || tab === 'trails') && (
-                        <button className="pn-primary" disabled={!ready || saving} onClick={() => begin(tab === 'trails' ? 'route' : 'place')}>
+                        <button
+                            className="pn-primary"
+                            disabled={!ready || saving || mode !== 'browse'}
+                            onClick={() => begin(tab === 'trails' ? 'route' : 'place')}
+                        >
                             <Plus size={18} />
                             {tab === 'trails' ? 'Nowa trasa' : 'Dodaj miejsce'}
                         </button>
@@ -389,7 +427,7 @@ export default function Pinezka({
                                 </span>
                             )}
                         </div>
-                        {(tab === 'places' || tab === 'trails') && (
+                        {(tab === 'places' || tab === 'trails') && mode !== 'route' && (
                             <>
                                 <label className="pn-search">
                                     <Search size={17} />
@@ -416,6 +454,7 @@ export default function Pinezka({
                             </>
                         )}
                         <div className="pn-items">
+                            {mode === 'route' && <RouteEditor points={draft} onChange={setDraft} onFocus={setFocus} />}
                             {tab === 'places' &&
                                 shownPlaces.map((place, index) => {
                                     const Icon = categoryIcons[place.category];
@@ -455,6 +494,7 @@ export default function Pinezka({
                                     );
                                 })}
                             {tab === 'trails' &&
+                                mode !== 'route' &&
                                 shownTrails.map((trail) => (
                                     <div className="pn-trail" key={trail.id}>
                                         <button onClick={() => setFocus([...trail.points[0]])}>
@@ -464,6 +504,10 @@ export default function Pinezka({
                                             <h3>{trail.name}</h3>
                                             <p>{trail.description || 'Twoja własna droga.'}</p>
                                             <small>{trail.points.length} pkt · odcinki proste</small>
+                                        </button>
+                                        <button className="pn-text-button" onClick={() => editTrail(trail)} disabled={saving}>
+                                            <Pencil size={14} />
+                                            Edytuj trasę
                                         </button>
                                         {serverMode && (
                                             <button
@@ -489,7 +533,7 @@ export default function Pinezka({
                                         </button>
                                     </div>
                                 ))}
-                            {((tab === 'places' && !shownPlaces.length) || (tab === 'trails' && !shownTrails.length)) && (
+                            {mode !== 'route' && ((tab === 'places' && !shownPlaces.length) || (tab === 'trails' && !shownTrails.length)) && (
                                 <div className="pn-empty">
                                     <Search />
                                     <h3>Tu jeszcze nic nie ma</h3>
@@ -539,7 +583,13 @@ export default function Pinezka({
                             {ready && (
                                 <MapView
                                     places={tab === 'shared' ? sharedPlaces : tab === 'places' ? shownPlaces : data.places}
-                                    trails={tab === 'shared' ? sharedTrails : tab === 'trails' ? shownTrails : []}
+                                    trails={
+                                        tab === 'shared'
+                                            ? sharedTrails
+                                            : tab === 'trails'
+                                              ? shownTrails.filter((trail) => trail.id !== editingTrail?.id)
+                                              : []
+                                    }
                                     selected={selected}
                                     focus={focus}
                                     draft={draft}
@@ -547,6 +597,9 @@ export default function Pinezka({
                                     onPick={pick}
                                     onSelect={selectPlace}
                                     onError={setMapError}
+                                    onMovePoint={(index, point) =>
+                                        setDraft((points) => points.map((current, position) => (position === index ? point : current)))
+                                    }
                                 />
                             )}
                         </Suspense>
@@ -569,7 +622,11 @@ export default function Pinezka({
                         {mode !== 'browse' && (
                             <div className="pn-drawing">
                                 <div>
-                                    <strong>{mode === 'place' ? 'Gdzie dodamy pinezkę?' : `Twoja trasa · ${draft.length} punktów`}</strong>
+                                    <strong>
+                                        {mode === 'place'
+                                            ? 'Gdzie dodamy pinezkę?'
+                                            : `${editingTrail ? 'Edycja trasy' : 'Twoja trasa'} · ${draft.length} pkt`}
+                                    </strong>
                                     <p>{mode === 'place' ? 'Kliknij wybrane miejsce na mapie.' : 'Klikaj na mapie, aby dodać kolejne punkty.'}</p>
                                 </div>
                                 <div className="pn-drawing-actions">
@@ -681,14 +738,20 @@ export default function Pinezka({
                         </button>
                         <span className="pn-eyebrow">ZACHOWAJ NA PÓŹNIEJ</span>
                         <DialogTitle>
-                            {modal === 'route' ? 'Zapisz swoją trasę' : editing ? 'Edytuj miejsce' : 'Nowe miejsce, nowa historia'}
+                            {modal === 'route'
+                                ? editingTrail
+                                    ? 'Zapisz zmiany trasy'
+                                    : 'Zapisz swoją trasę'
+                                : editing
+                                  ? 'Edytuj miejsce'
+                                  : 'Nowe miejsce, nowa historia'}
                         </DialogTitle>
                         <p>
                             {modal === 'route'
                                 ? `${draft.length} punktów połączonych prostymi odcinkami.`
                                 : 'Nadaj pinezce nazwę i dodaj coś od siebie.'}
                         </p>
-                        <form key={editing?.id || modal} onSubmit={save}>
+                        <form key={editing?.id || editingTrail?.id || modal} onSubmit={save}>
                             <label>
                                 Nazwa
                                 <input
@@ -696,7 +759,10 @@ export default function Pinezka({
                                     name="name"
                                     required
                                     maxLength={100}
-                                    defaultValue={editing?.name}
+                                    defaultValue={modal === 'route' ? routeName : editing?.name}
+                                    onChange={(event) => {
+                                        if (modal === 'route') setRouteName(event.target.value);
+                                    }}
                                     placeholder={modal === 'route' ? 'Np. Niedzielny spacer' : 'Np. Mój ulubiony zakątek'}
                                 />
                             </label>
@@ -716,7 +782,10 @@ export default function Pinezka({
                                     name="description"
                                     maxLength={1500}
                                     rows={3}
-                                    defaultValue={editing?.description}
+                                    defaultValue={modal === 'route' ? routeDescription : editing?.description}
+                                    onChange={(event) => {
+                                        if (modal === 'route') setRouteDescription(event.target.value);
+                                    }}
                                     placeholder="Co sprawia, że chcesz tu wrócić?"
                                 />
                             </label>
@@ -761,6 +830,12 @@ export default function Pinezka({
                                 </>
                             )}
                             <div className="pn-form-footer">
+                                {modal === 'route' && (
+                                    <button className="pn-text-button" type="button" disabled={saving} onClick={() => setModal(null)}>
+                                        <MapPin size={16} />
+                                        Zmień punkty
+                                    </button>
+                                )}
                                 <button className="pn-text-button" type="button" disabled={photoBusy || saving} onClick={cancel}>
                                     <ArrowLeft size={16} />
                                     Anuluj

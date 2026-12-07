@@ -106,3 +106,22 @@ test('pending requests may be declined or cancelled by participants', function (
     $this->deleteJson('/pinezka/friends/'.$id)->assertOk();
     $this->assertDatabaseCount('friendships', 0);
 });
+
+test('editing a route updates its points without duplicating it or removing shares', function () {
+    $owner = User::factory()->create();
+    $friend = User::factory()->create();
+    befriend($this, $owner, $friend);
+    $trail = ['id' => (string) Str::uuid(), 'name' => 'Pierwsza wersja', 'description' => '', 'points' => [[52, 21], [52.1, 21.1]]];
+    $this->actingAs($owner)->postJson('/pinezka/trails', $trail)->assertOk();
+    $this->postJson('/pinezka/trails/'.$trail['id'].'/shares', ['user_id' => $friend->id])->assertOk();
+    $trail['name'] = 'Zmieniona trasa';
+    $trail['description'] = 'Nowa kolejność i dodatkowy punkt';
+    $trail['points'] = [[52.1, 21.1], [52.2, 21.2], [52, 21]];
+    $this->putJson('/pinezka/trails/'.$trail['id'], $trail)->assertOk()
+        ->assertJsonCount(1, 'trails')->assertJsonPath('trails.0.sharedWith.0.id', $friend->id);
+    $this->actingAs($friend)->getJson('/pinezka/collection')->assertOk()
+        ->assertJsonPath('sharedTrails.0.name', 'Zmieniona trasa')
+        ->assertJsonPath('sharedTrails.0.points', $trail['points']);
+    $this->assertDatabaseCount('trails', 1);
+    $this->assertDatabaseCount('trail_shares', 1);
+});
