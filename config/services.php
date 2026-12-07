@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'geocoder' => [
+        'enabled' => env('GEOCODER_ENABLED', true),
+        'url' => env('GEOCODER_URL', 'https://nominatim.openstreetmap.org'),
+        'user_agent' => env('GEOCODER_USER_AGENT', 'Pinezka/0.1 (+https://github.com/Zetu-rix/Pinezka)'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

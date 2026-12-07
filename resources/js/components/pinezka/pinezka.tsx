@@ -26,6 +26,7 @@ import {
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import '../../../css/pinezka.css';
 import { collectionRequest, saveCollectionChange } from './api';
+import LocationSearch, { type LocationResult } from './location-search';
 import RouteEditor from './route-editor';
 import { categoryColors, initialCollection, type Category, type Collection, type Coordinate, type Place, type Trail } from './types';
 
@@ -94,6 +95,8 @@ export default function Pinezka({
     const [filter, setFilter] = useState<Category | 'Wszystkie'>('Wszystkie');
     const [selected, setSelected] = useState<string | null>(null);
     const [focus, setFocus] = useState<Coordinate | null>(null);
+    const [foundLocation, setFoundLocation] = useState<LocationResult | null>(null);
+    const [suggestedName, setSuggestedName] = useState('');
     const [mode, setMode] = useState<'browse' | 'place' | 'route'>('browse');
     const [draft, setDraft] = useState<Coordinate[]>([]);
     const [modal, setModal] = useState<'place' | 'route' | null>(null);
@@ -186,6 +189,8 @@ export default function Pinezka({
     );
     const shownTrails = data.trails.filter((t) => t.name.toLocaleLowerCase('pl').includes(query.toLocaleLowerCase('pl')));
     function begin(kind: 'place' | 'route') {
+        setSuggestedName('');
+        setFoundLocation(null);
         setEditingTrail(null);
         setRouteName('');
         setRouteDescription('');
@@ -197,6 +202,7 @@ export default function Pinezka({
         setTab(kind === 'place' ? 'places' : 'trails');
     }
     function cancel() {
+        setSuggestedName('');
         setEditingTrail(null);
         setRouteName('');
         setRouteDescription('');
@@ -208,6 +214,7 @@ export default function Pinezka({
     }
     function pick(point: Coordinate) {
         if (mode === 'place') {
+            setSuggestedName('');
             setDraft([point]);
             setModal('place');
         } else if (mode === 'route') {
@@ -603,6 +610,7 @@ export default function Pinezka({
                                     }
                                     selected={selected}
                                     focus={focus}
+                                    found={foundLocation}
                                     draft={draft}
                                     picking={mode !== 'browse' && !modal}
                                     onPick={pick}
@@ -614,11 +622,33 @@ export default function Pinezka({
                                 />
                             )}
                         </Suspense>
-                        <div className="pn-map-label">
-                            <span className="pn-live-dot" />
-                            <Map size={15} />
-                            Twoja mapa <span>Warszawa i dalej</span>
-                        </div>
+                        {serverMode && (
+                            <LocationSearch
+                                disabled={!ready || saving || modal !== null}
+                                canSave={mode === 'browse'}
+                                onSelect={(result) => {
+                                    setFoundLocation(result);
+                                    if (result) {
+                                        setSelected(null);
+                                        setFocus([...result.position]);
+                                    }
+                                }}
+                                onSave={(result) => {
+                                    begin('place');
+                                    setSuggestedName(result.name.split(',')[0].trim().slice(0, 100));
+                                    setDraft([[...result.position]]);
+                                    setFocus([...result.position]);
+                                    setModal('place');
+                                }}
+                            />
+                        )}
+                        {!serverMode && (
+                            <div className="pn-map-label">
+                                <span className="pn-live-dot" />
+                                <Map size={15} />
+                                Twoja mapa <span>Warszawa i dalej</span>
+                            </div>
+                        )}
                         <button className="pn-locate" onClick={locate} aria-label="Pokaż moją lokalizację">
                             <LocateFixed size={21} />
                         </button>
@@ -770,7 +800,7 @@ export default function Pinezka({
                                     name="name"
                                     required
                                     maxLength={100}
-                                    defaultValue={modal === 'route' ? routeName : editing?.name}
+                                    defaultValue={modal === 'route' ? routeName : editing?.name || suggestedName}
                                     onChange={(event) => {
                                         if (modal === 'route') setRouteName(event.target.value);
                                     }}

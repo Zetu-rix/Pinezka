@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
-import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import { categoryColors, type Coordinate, type Place, type Trail } from './types';
 
 interface Props {
@@ -15,6 +15,7 @@ interface Props {
     onSelect: (id: string) => void;
     onError: (message: string) => void;
     onMovePoint: (index: number, point: Coordinate) => void;
+    found: { name: string; position: Coordinate } | null;
 }
 function Events({ focus, picking, onPick }: Pick<Props, 'focus' | 'picking' | 'onPick'>) {
     const map = useMapEvents({
@@ -67,6 +68,15 @@ export default function MapView(props: Props) {
                     <Tooltip>{trail.name}</Tooltip>
                 </Polyline>
             ))}
+            {props.found && (
+                <CircleMarker
+                    center={props.found.position}
+                    radius={9}
+                    pathOptions={{ color: '#cf7946', fillColor: '#f6d8b8', fillOpacity: 1, weight: 3 }}
+                >
+                    <Tooltip>{props.found.name.split(',')[0]}</Tooltip>
+                </CircleMarker>
+            )}
             {props.draft.length > 0 && <Polyline positions={props.draft} pathOptions={{ color: '#cf7946', weight: 4 }} />}
             {props.draft.map((point, index) => (
                 <Marker

@@ -18,6 +18,8 @@ export async function collectionRequest<T = Collection>(
         ...(body ? { body: JSON.stringify(body) } : {}),
     });
     if (!response.ok) {
+        if (response.status === 503) throw new Error('Usługa jest chwilowo niedostępna. Spróbuj ponownie później.');
+        if (response.status === 429) throw new Error('Zbyt wiele zapytań. Odczekaj chwilę i spróbuj ponownie.');
         if ([401, 419].includes(response.status)) throw new Error('Sesja wygasła. Odśwież stronę i zaloguj się ponownie.');
         if (response.status === 422) {
             const result = await response.json();

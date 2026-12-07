@@ -36,6 +36,7 @@ Po rejestracji lub logowaniu otwórz `/dashboard`. Do bieżącej pracy z odświe
 - Strona startowa oraz polskie ekrany logowania, rejestracji, odzyskiwania hasła i potwierdzania adresu e-mail.
 - Menu konta na telefonie z ustawieniami profilu i wylogowaniem.
 - Mapa z pinezkami, przybliżaniem i lokalizacją za zgodą użytkownika.
+- Wyszukiwanie miejscowości, adresów i miejsc na mapie; przenoszenie mapy do wyniku oraz zapis wyniku jako pinezki z wypełnioną nazwą.
 - Tworzenie, edycja i usuwanie miejsc; wyszukiwanie i filtrowanie kategorii.
 - Do 4 zdjęć JPG, PNG lub WebP na miejsce; zdjęcia pomniejszane przed zapisem.
 - Tworzenie, edycja i usuwanie tras; przesuwanie pinezek oraz zmiana kolejności punktów.
@@ -63,6 +64,16 @@ Znajomość wymaga akceptacji odbiorcy zaproszenia. Usunięcie znajomego usuwa w
 Trasy można tworzyć, edytować i usuwać w interfejsie. W edytorze można przesuwać numerowane pinezki na mapie, dodawać i usuwać punkty oraz zmieniać ich kolejność strzałkami. Formularz pozwala zmienić nazwę i opis. Anulowanie porzuca szkic, a zapis aktualizuje istniejącą trasę z zachowaniem jej udostępnień. Trasa wymaga od 2 do 500 punktów.
 
 Mapa wymaga internetu. Publiczne kafelki OpenStreetMap służą tutaj do lekkiego podglądu deweloperskiego. Przed publikacją należy dobrać dostawcę i sprawdzić warunki oraz limity: https://operations.osmfoundation.org/policies/tiles/ . Oznaczenie źródła mapy jest widoczne na mapie.
+
+## Wyszukiwanie lokalizacji
+
+W pełnej aplikacji Laravel wyszukiwanie działa przez endpoint `POST /pinezka/geocode` dostępny po zalogowaniu. Osobny podgląd frontendu bez backendu nie udostępnia tej funkcji. Zapytania trafiają do usługi Nominatim dopiero po wysłaniu formularza; aplikacja nie uruchamia autouzupełniania podczas pisania. Do dostawcy wysyłany jest tekst wyszukiwania, bez danych konta użytkownika.
+
+Wyniki są przechowywane w pamięci podręcznej przez 24 godziny. Wspólna blokada zapewnia jedno aktywne zapytanie do dostawcy, a ogranicznik pozwala rozpocząć kolejne najwcześniej po 2 sekundach. Wszystkie instancje aplikacji muszą korzystać z jednego współdzielonego magazynu cache, np. bazy danych lub Redis. Publiczna usługa służy do lekkiego użycia; przed udostępnieniem aplikacji większej liczbie osób należy dobrać odpowiedniego dostawcę.
+
+Konfiguracja w prywatnym `.env`: `GEOCODER_ENABLED`, `GEOCODER_URL` oraz `GEOCODER_USER_AGENT`. Adres serwera zgodnego z API Nominatim można zmienić lub wyłączyć wyszukiwanie bez zmian w kodzie; po zmianie konfiguracji z pamięcią podręczną uruchom `php artisan config:clear`. Dla własnego wdrożenia ustaw identyfikator aplikacji z właściwym adresem kontaktowym. Źródło wyników jest oznaczone w interfejsie.
+
+Dokumentacja: [zasady usługi Nominatim](https://operations.osmfoundation.org/policies/nominatim/) i [API wyszukiwania](https://nominatim.org/release-docs/latest/api/Search/).
 
 ## Sprawdzanie
 

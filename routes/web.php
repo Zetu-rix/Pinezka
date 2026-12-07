@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FriendshipController;
+use App\Http\Controllers\GeocodeController;
 use App\Http\Controllers\MapCollectionController;
 use App\Http\Controllers\MapShareController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,7 @@ Route::get('/', function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::prefix('pinezka')->group(function () {
+        Route::post('geocode', GeocodeController::class)->middleware('throttle:30,1');
         Route::get('friends', [FriendshipController::class, 'index']);
         Route::get('users', [FriendshipController::class, 'search'])->middleware('throttle:60,1');
         Route::post('friends', [FriendshipController::class, 'store'])->middleware('throttle:30,1');
