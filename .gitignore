@@ -2,6 +2,8 @@
 .env
 .env.backup
 .env.production
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -18,6 +20,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/dist-preview
 auth.json
 Homestead.json
 Homestead.yaml
