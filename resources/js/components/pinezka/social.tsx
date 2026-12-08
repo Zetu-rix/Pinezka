@@ -197,6 +197,8 @@ export function FriendsPanel({ onChanged, notify }: { onChanged: () => void; not
 }
 
 export function SharedPanel({
+    hiddenTrails,
+    onToggleTrail,
     places,
     trails,
     onPlace,
@@ -207,6 +209,8 @@ export function SharedPanel({
     trails: Trail[];
     onPlace: (id: string) => void;
     onTrail: (trail: Trail) => void;
+    hiddenTrails: string[];
+    onToggleTrail: (id: string) => void;
     refresh: () => void;
 }) {
     return (
@@ -235,7 +239,7 @@ export function SharedPanel({
                 </button>
             ))}
             {trails.map((trail) => (
-                <button className="pn-shared-item" key={trail.id} onClick={() => onTrail(trail)}>
+                <div key={trail.id}><button className="pn-shared-item" onClick={() => onTrail(trail)}>
                     <Route size={20} />
                     <span>
                         <strong>{trail.name}</strong>
@@ -244,7 +248,7 @@ export function SharedPanel({
                         </small>
                         <p>{trail.description}</p>
                     </span>
-                </button>
+                </button><button className="pn-text-button" aria-pressed={!hiddenTrails.includes(trail.id)} onClick={() => onToggleTrail(trail.id)}>{hiddenTrails.includes(trail.id) ? 'Pokaż na mapie' : 'Ukryj na mapie'}</button></div>
             ))}
         </div>
     );

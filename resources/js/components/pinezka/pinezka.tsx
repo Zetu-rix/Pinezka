@@ -29,7 +29,7 @@ import { collectionRequest, saveCollectionChange } from './api';
 import { createId } from './create-id';
 import LocationSearch, { type LocationResult } from './location-search';
 import RouteEditor from './route-editor';
-import { categoryColors, initialCollection, type Category, type Collection, type Coordinate, type Place, type Trail } from './types';
+import { trailColors, trailColor, categoryColors, initialCollection, type Category, type Collection, type Coordinate, type Place, type Trail } from './types';
 
 import { FriendsPanel, SharedPanel, SharingDialog, type ShareTarget } from './social';
 
@@ -129,6 +129,20 @@ export default function Pinezka({
     const [editing, setEditing] = useState<Place | null>(null);
     const [editingTrail, setEditingTrail] = useState<Trail | null>(null);
     const [routeName, setRouteName] = useState('');
+    const [routeColor, setRouteColor] = useState(trailColors[0]);
+    const [hiddenTrails, setHiddenTrails] = useState<string[]>([]);
+    useEffect(() => {
+        try {
+            const value: unknown = JSON.parse(localStorage.getItem(`${storageKey}:hidden-trails`) ?? '[]');
+            setHiddenTrails(Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string').slice(0, 5000) : []);
+        } catch { setHiddenTrails([]); }
+    }, [storageKey]);
+    function toggleTrail(id: string) {
+        const next = hiddenTrails.includes(id) ? hiddenTrails.filter((item) => item !== id) : [...hiddenTrails, id];
+        setHiddenTrails(next);
+        try { localStorage.setItem(`${storageKey}:hidden-trails`, JSON.stringify(next)); }
+        catch { notice('Widoczność zmieniono, ale przeglądarka nie pozwala jej zapamiętać.'); }
+    }
     const [routeDescription, setRouteDescription] = useState('');
     const [photos, setPhotos] = useState<string[]>([]);
     const [photoBusy, setPhotoBusy] = useState(false);
@@ -215,6 +229,7 @@ export default function Pinezka({
     );
     const shownTrails = data.trails.filter((t) => t.name.toLocaleLowerCase('pl').includes(query.toLocaleLowerCase('pl')));
     function begin(kind: 'place' | 'route') {
+        setRouteColor(trailColors[data.trails.length % trailColors.length]);
         resetRoad();
         setSuggestedName('');
         setFoundLocation(null);
@@ -254,6 +269,7 @@ export default function Pinezka({
         }
     }
     function editTrail(trail: Trail) {
+        setRouteColor(trailColor(trail));
         resetRoad();
         setRoutingMode(trail.routingMode ?? 'straight');
         if (trail.geometry) setRoad({ key: JSON.stringify(trail.points), geometry: trail.geometry, distance_m: trail.distanceM ?? 0 });
@@ -301,7 +317,7 @@ export default function Pinezka({
         } else {
             if (draft.length < 2) return;
             if (!roadReady || roadBusy) { notice('Najpierw wyznacz trasę po drogach dla aktualnych punktów.'); return; }
-            const trail: Trail = { ...editingTrail, id: editingTrail?.id || createId(), name: title, description, points: draft, routingMode, geometry: routingMode === 'driving' ? road?.geometry : null, distanceM: routingMode === 'driving' ? road?.distance_m : null };
+            const trail: Trail = { ...editingTrail, id: editingTrail?.id || createId(), name: title, description, points: draft, color: routeColor, routingMode, geometry: routingMode === 'driving' ? road?.geometry : null, distanceM: routingMode === 'driving' ? road?.distance_m : null };
             if (
                 !(await persist({
                     ...data,
@@ -566,12 +582,15 @@ export default function Pinezka({
                                 shownTrails.map((trail) => (
                                     <div className="pn-trail" key={trail.id}>
                                         <button onClick={() => setFocus([...trail.points[0]])}>
-                                            <span className="pn-trail-icon">
+                                            <span className="pn-trail-icon" style={{ color: trailColor(trail) }}>
                                                 <Route size={24} />
                                             </span>
                                             <h3>{trail.name}</h3>
                                             <p>{trail.description || 'Twoja własna droga.'}</p>
                                             <small>{trail.points.length} pkt · {trail.routingMode === 'driving' ? `po drogach${trail.distanceM != null ? ` · ${(trail.distanceM / 1000).toFixed(2)} km` : ''}` : 'odcinki proste'}</small>
+                                        </button>
+                                        <button className="pn-text-button" aria-pressed={!hiddenTrails.includes(trail.id)} onClick={() => toggleTrail(trail.id)}>
+                                            {hiddenTrails.includes(trail.id) ? 'Pokaż na mapie' : 'Ukryj na mapie'}
                                         </button>
                                         <button className="pn-text-button" onClick={() => editTrail(trail)} disabled={saving}>
                                             <Pencil size={14} />
@@ -613,6 +632,8 @@ export default function Pinezka({
                                 <SharedPanel
                                     places={sharedPlaces}
                                     trails={sharedTrails}
+                                    hiddenTrails={hiddenTrails}
+                                    onToggleTrail={toggleTrail}
                                     onPlace={selectPlace}
                                     onTrail={(trail) => {
                                         setSelected(null);
@@ -653,15 +674,16 @@ export default function Pinezka({
                                     places={tab === 'shared' ? sharedPlaces : tab === 'places' ? shownPlaces : data.places}
                                     trails={
                                         tab === 'shared'
-                                            ? sharedTrails
+                                            ? sharedTrails.filter((trail) => !hiddenTrails.includes(trail.id))
                                             : tab === 'trails'
-                                              ? shownTrails.filter((trail) => trail.id !== editingTrail?.id)
+                                              ? shownTrails.filter((trail) => trail.id !== editingTrail?.id && !hiddenTrails.includes(trail.id))
                                               : []
                                     }
                                     selected={selected}
                                     focus={focus}
                                     found={foundLocation}
                                     draft={draft}
+                                    draftColor={routeColor}
                                     draftGeometry={routingMode === 'driving' ? (road?.key === roadKey ? road.geometry : []) : undefined}
                                     picking={mode !== 'browse' && !modal}
                                     onPick={pick}
@@ -881,6 +903,11 @@ export default function Pinezka({
                                     placeholder="Co sprawia, że chcesz tu wrócić?"
                                 />
                             </label>
+                            {modal === 'route' && (
+                                <label>Kolor trasy
+                                    <input type="color" value={routeColor} onChange={(event) => setRouteColor(event.target.value)} aria-label="Kolor trasy" />
+                                </label>
+                            )}
                             {modal === 'place' && (
                                 <>
                                     <label>

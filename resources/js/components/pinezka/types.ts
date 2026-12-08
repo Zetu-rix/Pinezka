@@ -19,7 +19,14 @@ export interface Place {
     owner?: Person;
     sharedWith?: Person[];
 }
+export const trailColors = ['#45745c', '#d06536', '#3976c4', '#9856b2', '#c34568', '#8a6c24'];
+export function trailColor(trail: Trail): string {
+    if (trail.color && /^#[0-9a-f]{6}$/i.test(trail.color)) return trail.color;
+    const hash = Array.from(trail.id).reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 0);
+    return trailColors[hash % trailColors.length];
+}
 export interface Trail {
+    color?: string | null;
     routingMode?: 'straight' | 'driving';
     geometry?: Coordinate[] | null;
     distanceM?: number | null;

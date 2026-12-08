@@ -20,7 +20,7 @@ class Trail extends Model
 
     protected $keyType = 'string';
 
-    protected $fillable = ['id', 'user_id', 'name', 'description', 'points', 'routing_mode', 'geometry', 'distance_m'];
+    protected $fillable = ['id', 'user_id', 'name', 'description', 'points', 'routing_mode', 'geometry', 'distance_m', 'color'];
 
     protected function casts(): array
     {

@@ -42,7 +42,7 @@ class MapCollectionController extends Controller
     private function trailData(Trail $trail, bool $owned): array
     {
         return [
-            'id' => $trail->id, 'name' => $trail->name, 'description' => $trail->description ?? '', 'points' => $trail->points, 'routingMode' => $trail->routing_mode ?? 'straight', 'geometry' => $trail->geometry, 'distanceM' => $trail->distance_m,
+            'id' => $trail->id, 'name' => $trail->name, 'description' => $trail->description ?? '', 'points' => $trail->points, 'routingMode' => $trail->routing_mode ?? 'straight', 'geometry' => $trail->geometry, 'distanceM' => $trail->distance_m, 'color' => $trail->color,
             'owner' => ['id' => $trail->owner->id, 'name' => $trail->owner->name],
             'sharedWith' => $owned ? $trail->sharedWith->map(fn ($user) => ['id' => $user->id, 'name' => $user->name])->values()->all() : [],
         ];
@@ -158,13 +158,14 @@ class MapCollectionController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', 'not_regex:/^\s*$/u'], 'description' => ['nullable', 'string', 'max:1500'],
+            'color' => ['sometimes', 'nullable', 'regex:/^#[0-9a-fA-F]{6}$/D'],
             'routingMode' => ['sometimes', 'in:straight,driving'],
             'points' => ['required', 'array', 'list', 'min:2', 'max:500'], 'points.*' => ['required', 'array', 'list', 'size:2'],
             'points.*.0' => ['required', 'numeric', 'between:-90,90'], 'points.*.1' => ['required', 'numeric', 'between:-180,180'],
         ]);
         $mode = $validated['routingMode'] ?? 'straight';
         $road = $mode === 'driving' ? app(\App\Services\RoadRouter::class)->calculate($validated['points']) : null;
-        $trail->fill(['routing_mode' => $mode, 'geometry' => $road['geometry'] ?? null, 'distance_m' => $road['distance_m'] ?? null, 'name' => trim($validated['name']), 'description' => $validated['description'] ?? '', 'points' => array_values(array_map(fn ($point) => array_map('floatval', array_values($point)), $validated['points']))])->save();
+        $trail->fill(['color' => $validated['color'] ?? $trail->color, 'routing_mode' => $mode, 'geometry' => $road['geometry'] ?? null, 'distance_m' => $road['distance_m'] ?? null, 'name' => trim($validated['name']), 'description' => $validated['description'] ?? '', 'points' => array_values(array_map(fn ($point) => array_map('floatval', array_values($point)), $validated['points']))])->save();
 
         return $this->index($request);
     }

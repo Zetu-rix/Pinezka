@@ -2,7 +2,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
 import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
-import { categoryColors, type Coordinate, type Place, type Trail } from './types';
+import { trailColor, categoryColors, type Coordinate, type Place, type Trail } from './types';
 
 interface Props {
     places: Place[];
@@ -11,6 +11,7 @@ interface Props {
     focus: Coordinate | null;
     draft: Coordinate[];
     draftGeometry?: Coordinate[];
+    draftColor?: string;
     picking: boolean;
     onPick: (point: Coordinate) => void;
     onSelect: (id: string) => void;
@@ -65,7 +66,7 @@ export default function MapView(props: Props) {
                 </Marker>
             ))}
             {props.trails.map((trail) => (
-                <Polyline key={trail.id} positions={trail.geometry ?? trail.points} pathOptions={{ color: '#45745c', weight: 4, dashArray: '8 8', opacity: 0.85 }}>
+                <Polyline key={trail.id} positions={trail.geometry ?? trail.points} pathOptions={{ color: trailColor(trail), weight: 4, dashArray: '8 8', opacity: 0.85 }}>
                     <Tooltip>{trail.name}</Tooltip>
                 </Polyline>
             ))}
@@ -78,7 +79,7 @@ export default function MapView(props: Props) {
                     <Tooltip>{props.found.name.split(',')[0]}</Tooltip>
                 </CircleMarker>
             )}
-            {props.draft.length > 0 && <Polyline positions={props.draftGeometry ?? props.draft} pathOptions={{ color: '#cf7946', weight: 4 }} />}
+            {props.draft.length > 0 && <Polyline positions={props.draftGeometry ?? props.draft} pathOptions={{ color: props.draftColor ?? '#cf7946', weight: 4 }} />}
             {props.draft.map((point, index) => (
                 <Marker
                     key={index}
