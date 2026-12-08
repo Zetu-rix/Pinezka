@@ -26,6 +26,7 @@ import {
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import '../../../css/pinezka.css';
 import { collectionRequest, saveCollectionChange } from './api';
+import { createId } from './create-id';
 import LocationSearch, { type LocationResult } from './location-search';
 import RouteEditor from './route-editor';
 import { categoryColors, initialCollection, type Category, type Collection, type Coordinate, type Place, type Trail } from './types';
@@ -254,7 +255,7 @@ export default function Pinezka({
             const position = editing?.position || draft[0];
             if (!position) return;
             const place: Place = {
-                id: editing?.id || crypto.randomUUID(),
+                id: editing?.id || createId(),
                 name: title,
                 description,
                 position,
@@ -269,7 +270,7 @@ export default function Pinezka({
             notice(serverMode ? 'Miejsce zapisane na Twoim koncie.' : 'Miejsce zapisane w tej przeglądarce.');
         } else {
             if (draft.length < 2) return;
-            const trail: Trail = { ...editingTrail, id: editingTrail?.id || crypto.randomUUID(), name: title, description, points: draft };
+            const trail: Trail = { ...editingTrail, id: editingTrail?.id || createId(), name: title, description, points: draft };
             if (
                 !(await persist({
                     ...data,
