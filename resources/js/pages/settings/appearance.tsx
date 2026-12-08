@@ -1,30 +1,19 @@
-import { Head } from '@inertiajs/react';
-
-import AppearanceTabs from '@/components/appearance-tabs';
-import HeadingSmall from '@/components/heading-small';
-import { type BreadcrumbItem } from '@/types';
-
-import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { Head, Link } from '@inertiajs/react';
+import { Palette } from 'lucide-react';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Appearance settings',
-        href: '/settings/appearance',
-    },
-];
-
+// Keep the old URL working without offering a theme that the map does not support.
 export default function Appearance() {
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Appearance settings" />
-
-            <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall title="Appearance settings" description="Update your account's appearance settings" />
-                    <AppearanceTabs />
+        <SettingsLayout>
+            <Head title="Wygląd — Pinezka" />
+            <section className="pn-settings-card">
+                <div className="pn-settings-card-heading">
+                    <span className="pn-settings-card-icon"><Palette size={23} aria-hidden="true" /></span>
+                    <div><h2>Wygląd aplikacji</h2><p>Pinezka korzysta z jednolitego, jasnego motywu.</p></div>
                 </div>
-            </SettingsLayout>
-        </AppLayout>
+                <Link href={route('profile.edit')} className="pn-settings-button pn-settings-primary">Wróć do profilu</Link>
+            </section>
+        </SettingsLayout>
     );
 }

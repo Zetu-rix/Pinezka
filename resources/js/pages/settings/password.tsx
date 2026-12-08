@@ -1,46 +1,24 @@
-import InputError from '@/components/input-error';
-import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
-import { type BreadcrumbItem } from '@/types';
-import { Transition } from '@headlessui/react';
 import { Head, useForm } from '@inertiajs/react';
-import { FormEventHandler, useRef } from 'react';
-
-import HeadingSmall from '@/components/heading-small';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Password settings',
-        href: '/settings/password',
-    },
-];
+import { CheckCircle2, LoaderCircle, LockKeyhole } from 'lucide-react';
+import { type FormEventHandler, useRef } from 'react';
 
 export default function Password() {
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
+    const { data, setData, errors, put, reset, processing, recentlySuccessful } = useForm({ current_password: '', password: '', password_confirmation: '' });
 
-    const { data, setData, errors, put, reset, processing, recentlySuccessful } = useForm({
-        current_password: '',
-        password: '',
-        password_confirmation: '',
-    });
-
-    const updatePassword: FormEventHandler = (e) => {
-        e.preventDefault();
-
+    const updatePassword: FormEventHandler = (event) => {
+        event.preventDefault();
         put(route('password.update'), {
             preserveScroll: true,
             onSuccess: () => reset(),
-            onError: (errors) => {
-                if (errors.password) {
+            onError: (validationErrors) => {
+                if (validationErrors.password) {
                     reset('password', 'password_confirmation');
                     passwordInput.current?.focus();
                 }
-
-                if (errors.current_password) {
+                if (validationErrors.current_password) {
                     reset('current_password');
                     currentPasswordInput.current?.focus();
                 }
@@ -49,80 +27,38 @@ export default function Password() {
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Profile settings" />
-
-            <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall title="Update password" description="Ensure your account is using a long, random password to stay secure" />
-
-                    <form onSubmit={updatePassword} className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="current_password">Current password</Label>
-
-                            <Input
-                                id="current_password"
-                                ref={currentPasswordInput}
-                                value={data.current_password}
-                                onChange={(e) => setData('current_password', e.target.value)}
-                                type="password"
-                                className="mt-1 block w-full"
-                                autoComplete="current-password"
-                                placeholder="Current password"
-                            />
-
-                            <InputError message={errors.current_password} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">New password</Label>
-
-                            <Input
-                                id="password"
-                                ref={passwordInput}
-                                value={data.password}
-                                onChange={(e) => setData('password', e.target.value)}
-                                type="password"
-                                className="mt-1 block w-full"
-                                autoComplete="new-password"
-                                placeholder="New password"
-                            />
-
-                            <InputError message={errors.password} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="password_confirmation">Confirm password</Label>
-
-                            <Input
-                                id="password_confirmation"
-                                value={data.password_confirmation}
-                                onChange={(e) => setData('password_confirmation', e.target.value)}
-                                type="password"
-                                className="mt-1 block w-full"
-                                autoComplete="new-password"
-                                placeholder="Confirm password"
-                            />
-
-                            <InputError message={errors.password_confirmation} />
-                        </div>
-
-                        <div className="flex items-center gap-4">
-                            <Button disabled={processing}>Save password</Button>
-
-                            <Transition
-                                show={recentlySuccessful}
-                                enter="transition ease-in-out"
-                                enterFrom="opacity-0"
-                                leave="transition ease-in-out"
-                                leaveTo="opacity-0"
-                            >
-                                <p className="text-sm text-neutral-600">Saved</p>
-                            </Transition>
-                        </div>
-                    </form>
+        <SettingsLayout>
+            <Head title="Bezpieczeństwo — Pinezka" />
+            <section className="pn-settings-card" aria-labelledby="password-heading">
+                <div className="pn-settings-card-heading">
+                    <span className="pn-settings-card-icon"><LockKeyhole size={23} aria-hidden="true" /></span>
+                    <div><h2 id="password-heading">Zmień hasło</h2><p>Użyj silnego, unikalnego hasła, aby chronić swoje wspomnienia.</p></div>
                 </div>
-            </SettingsLayout>
-        </AppLayout>
+                <form className="pn-settings-form" onSubmit={updatePassword}>
+                    <div className="pn-settings-field">
+                        <label htmlFor="current_password">Aktualne hasło</label>
+                        <input id="current_password" name="current_password" ref={currentPasswordInput} type="password" autoComplete="current-password" required value={data.current_password} onChange={(event) => setData('current_password', event.target.value)} aria-invalid={!!errors.current_password} aria-describedby={errors.current_password ? 'current-password-error' : undefined} />
+                        {errors.current_password && <p id="current-password-error" className="pn-settings-error" role="alert">{errors.current_password}</p>}
+                    </div>
+                    <div className="pn-settings-field">
+                        <label htmlFor="password">Nowe hasło</label>
+                        <input id="password" name="password" ref={passwordInput} type="password" autoComplete="new-password" required value={data.password} onChange={(event) => setData('password', event.target.value)} aria-invalid={!!errors.password} aria-describedby={errors.password ? 'password-hint password-error' : 'password-hint'} />
+                        <small id="password-hint">Wybierz hasło, którego nie używasz w innych serwisach.</small>
+                        {errors.password && <p id="password-error" className="pn-settings-error" role="alert">{errors.password}</p>}
+                    </div>
+                    <div className="pn-settings-field">
+                        <label htmlFor="password_confirmation">Powtórz nowe hasło</label>
+                        <input id="password_confirmation" name="password_confirmation" type="password" autoComplete="new-password" required value={data.password_confirmation} onChange={(event) => setData('password_confirmation', event.target.value)} aria-invalid={!!errors.password_confirmation} aria-describedby={errors.password_confirmation ? 'confirmation-error' : undefined} />
+                        {errors.password_confirmation && <p id="confirmation-error" className="pn-settings-error" role="alert">{errors.password_confirmation}</p>}
+                    </div>
+                    <div className="pn-settings-actions">
+                        <button type="submit" className="pn-settings-button pn-settings-primary" disabled={processing}>
+                            {processing && <LoaderCircle size={17} className="pn-settings-spinner" aria-hidden="true" />} Zmień hasło
+                        </button>
+                        {recentlySuccessful && <span className="pn-settings-success" role="status"><CheckCircle2 size={17} aria-hidden="true" /> Hasło zostało zmienione.</span>}
+                    </div>
+                </form>
+            </section>
+        </SettingsLayout>
     );
 }

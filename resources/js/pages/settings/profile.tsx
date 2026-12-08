@@ -1,120 +1,53 @@
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Transition } from '@headlessui/react';
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
-
 import DeleteUser from '@/components/delete-user';
-import HeadingSmall from '@/components/heading-small';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Profile settings',
-        href: '/settings/profile',
-    },
-];
+import { type SharedData } from '@/types';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { CheckCircle2, LoaderCircle, UserRound } from 'lucide-react';
+import type { FormEventHandler } from 'react';
 
 export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
     const { auth } = usePage<SharedData>().props;
-
-    const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
-        name: auth.user.name,
-        email: auth.user.email,
-    });
-
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
-
-        patch(route('profile.update'));
+    const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({ name: auth.user.name, email: auth.user.email });
+    const submit: FormEventHandler = (event) => {
+        event.preventDefault();
+        patch(route('profile.update'), { preserveScroll: true });
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Profile settings" />
-
-            <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall title="Profile information" description="Update your name and email address" />
-
-                    <form onSubmit={submit} className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="name">Name</Label>
-
-                            <Input
-                                id="name"
-                                className="mt-1 block w-full"
-                                value={data.name}
-                                onChange={(e) => setData('name', e.target.value)}
-                                required
-                                autoComplete="name"
-                                placeholder="Full name"
-                            />
-
-                            <InputError className="mt-2" message={errors.name} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="email">Email address</Label>
-
-                            <Input
-                                id="email"
-                                type="email"
-                                className="mt-1 block w-full"
-                                value={data.email}
-                                onChange={(e) => setData('email', e.target.value)}
-                                required
-                                autoComplete="username"
-                                placeholder="Email address"
-                            />
-
-                            <InputError className="mt-2" message={errors.email} />
-                        </div>
-
-                        {mustVerifyEmail && auth.user.email_verified_at === null && (
-                            <div>
-                                <p className="mt-2 text-sm text-neutral-800">
-                                    Your email address is unverified.
-                                    <Link
-                                        href={route('verification.send')}
-                                        method="post"
-                                        as="button"
-                                        className="rounded-md text-sm text-neutral-600 underline hover:text-neutral-900 focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
-                                    >
-                                        Click here to re-send the verification email.
-                                    </Link>
-                                </p>
-
-                                {status === 'verification-link-sent' && (
-                                    <div className="mt-2 text-sm font-medium text-green-600">
-                                        A new verification link has been sent to your email address.
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        <div className="flex items-center gap-4">
-                            <Button disabled={processing}>Save</Button>
-
-                            <Transition
-                                show={recentlySuccessful}
-                                enter="transition ease-in-out"
-                                enterFrom="opacity-0"
-                                leave="transition ease-in-out"
-                                leaveTo="opacity-0"
-                            >
-                                <p className="text-sm text-neutral-600">Saved</p>
-                            </Transition>
-                        </div>
-                    </form>
+        <SettingsLayout>
+            <Head title="Mój profil — Pinezka" />
+            <section className="pn-settings-card" aria-labelledby="profile-heading">
+                <div className="pn-settings-card-heading">
+                    <span className="pn-settings-card-icon"><UserRound size={23} aria-hidden="true" /></span>
+                    <div><h2 id="profile-heading">Dane profilu</h2><p>Zaktualizuj nazwę użytkownika i adres e-mail.</p></div>
                 </div>
-
-                <DeleteUser />
-            </SettingsLayout>
-        </AppLayout>
+                <form className="pn-settings-form" onSubmit={submit}>
+                    <div className="pn-settings-field">
+                        <label htmlFor="name">Nazwa użytkownika</label>
+                        <input id="name" name="name" value={data.name} onChange={(event) => setData('name', event.target.value)} autoComplete="name" required maxLength={255} aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-error' : undefined} />
+                        {errors.name && <p className="pn-settings-error" id="name-error" role="alert">{errors.name}</p>}
+                    </div>
+                    <div className="pn-settings-field">
+                        <label htmlFor="email">Adres e-mail</label>
+                        <input id="email" name="email" type="email" value={data.email} onChange={(event) => setData('email', event.target.value)} autoComplete="email" required maxLength={255} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-error' : undefined} />
+                        {errors.email && <p className="pn-settings-error" id="email-error" role="alert">{errors.email}</p>}
+                    </div>
+                    {mustVerifyEmail && auth.user.email_verified_at === null && (
+                        <div className="pn-settings-notice">
+                            <p>Twój adres e-mail nie został jeszcze potwierdzony.</p>
+                            <Link href={route('verification.send')} method="post" as="button" className="pn-settings-text-button">Wyślij ponownie link potwierdzający</Link>
+                            {status === 'verification-link-sent' && <p role="status">Link potwierdzający został wygenerowany.</p>}
+                        </div>
+                    )}
+                    <div className="pn-settings-actions">
+                        <button className="pn-settings-button pn-settings-primary" type="submit" disabled={processing}>
+                            {processing && <LoaderCircle className="pn-settings-spinner" size={17} aria-hidden="true" />} Zapisz zmiany
+                        </button>
+                        {recentlySuccessful && <span className="pn-settings-success" role="status"><CheckCircle2 size={17} aria-hidden="true" /> Zapisano zmiany.</span>}
+                    </div>
+                </form>
+            </section>
+            <DeleteUser />
+        </SettingsLayout>
     );
 }

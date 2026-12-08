@@ -1,0 +1,106 @@
+/* Scoped account screens: match the dashboard and entry screens, including when
+   the starter kit has a previously saved dark-mode preference. */
+.pn-settings,
+.pn-settings-dialog {
+    --ps-green: #285b47;
+    --ps-ink: #243d32;
+    --ps-muted: #68766a;
+    --ps-line: #e0e5dc;
+    --ps-danger: #a23d35;
+    color: var(--ps-ink);
+    color-scheme: light;
+    font: 14px/1.6 'Instrument Sans', 'Segoe UI', sans-serif;
+}
+.pn-settings *, .pn-settings-dialog * { box-sizing: border-box; }
+.pn-settings { min-height: 100dvh; background: #f7f8f2; }
+.pn-settings a, .pn-settings-dialog a { text-decoration: none; }
+.pn-settings button, .pn-settings-dialog button { font: inherit; cursor: pointer; }
+.pn-settings button:disabled, .pn-settings-dialog button:disabled { opacity: .55; cursor: not-allowed; }
+.pn-settings :is(a, button, input):focus-visible, .pn-settings-dialog :is(a, button, input):focus-visible { outline: 3px solid #d6a56c; outline-offset: 3px; }
+.pn-settings-header { background: #fffefa; border-bottom: 1px solid var(--ps-line); }
+.pn-settings-header-inner { max-width: 1160px; margin: auto; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.pn-settings-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--ps-ink); font-size: 30px; font-weight: 750; letter-spacing: -1.3px; }
+.pn-settings-logo > svg { color: var(--ps-green); flex-shrink: 0; }
+.pn-settings-logo > span > span { color: #c99060; }
+.pn-settings-back { display: inline-flex; align-items: center; gap: 8px; color: var(--ps-green); font-weight: 600; }
+.pn-settings-back:hover { text-decoration: underline; }
+.pn-settings-container { width: min(100%, 1100px); margin: 0 auto; padding: 45px 28px 25px; }
+.pn-settings-heading { margin-bottom: 28px; }
+.pn-settings-eyebrow { color: #667e57; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+.pn-settings-heading h1 { font: 400 clamp(30px, 5vw, 42px)/1.18 Georgia, 'Times New Roman', serif; letter-spacing: -1.1px; margin: 9px 0; }
+.pn-settings-heading p, .pn-settings-card-heading p { color: var(--ps-muted); margin: 0; }
+.pn-settings-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; gap: 24px; }
+.pn-settings-sidebar, .pn-settings-card { background: #fffefa; border: 1px solid var(--ps-line); border-radius: 12px; box-shadow: 0 5px 20px #253a2408; }
+.pn-settings-sidebar { padding: 15px; }
+.pn-settings-identity { display: flex; gap: 11px; align-items: center; padding: 4px 5px 18px; border-bottom: 1px solid var(--ps-line); margin-bottom: 12px; }
+.pn-settings-identity > div { min-width: 0; }
+.pn-settings-identity strong, .pn-settings-identity small { display: block; overflow-wrap: anywhere; }
+.pn-settings-identity strong { font-weight: 650; }
+.pn-settings-identity small { font-size: 12px; color: var(--ps-muted); }
+.pn-settings-avatar { width: 43px; height: 43px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-weight: 700; background: #eee6d7; color: #786348; }
+.pn-settings-sidebar nav { display: grid; gap: 5px; }
+.pn-settings .pn-settings-nav-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px; text-align: left; background: transparent; border: 0; border-radius: 7px; color: var(--ps-muted); font: inherit; }
+.pn-settings-nav-item svg { flex-shrink: 0; }
+.pn-settings .pn-settings-nav-item[aria-current='page'] { background: #e8f0e5; color: var(--ps-green); font-weight: 650; }
+.pn-settings .pn-settings-nav-item:hover { background: #edf3eb; color: var(--ps-green); }
+.pn-settings .pn-settings-logout { margin-top: 6px; }
+.pn-settings-content { display: grid; gap: 20px; min-width: 0; }
+.pn-settings-card { padding: 28px; min-width: 0; }
+.pn-settings-card-heading { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 25px; }
+.pn-settings-card-heading h2 { margin: 0 0 3px; font-size: 19px; line-height: 1.35; font-weight: 650; }
+.pn-settings-card-icon { display: grid; place-items: center; width: 44px; height: 44px; background: #eaf1e6; border-radius: 9px; color: var(--ps-green); flex-shrink: 0; }
+.pn-settings-form { display: grid; gap: 20px; max-width: 600px; margin: 0; }
+.pn-settings-field { display: grid; gap: 6px; min-width: 0; }
+.pn-settings-field label { font-weight: 600; }
+.pn-settings-field input { display: block; width: 100%; min-width: 0; min-height: 44px; border: 1px solid #d6dfd0; border-radius: 7px; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--ps-ink); background: #fff; }
+.pn-settings-field input[aria-invalid='true'] { border-color: #b94b40; }
+.pn-settings-field small { color: var(--ps-muted); font-size: 12px; }
+.pn-settings-error { color: var(--ps-danger); font-size: 13px; margin: 0; }
+.pn-settings-notice { padding: 13px 15px; border: 1px solid var(--ps-line); border-radius: 7px; background: #f4f6ed; color: var(--ps-ink); }
+.pn-settings-text-button { color: var(--ps-green); background: transparent; border: 0; text-decoration: underline; text-underline-offset: 3px; text-align: left; padding: 3px 0; }
+.pn-settings-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pn-settings .pn-settings-button, .pn-settings-dialog .pn-settings-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; border: 1px solid transparent; border-radius: 7px; padding: 9px 16px; font: inherit; font-weight: 600; transition: background .18s; }
+.pn-settings .pn-settings-primary { color: #fff; background: var(--ps-green); }
+.pn-settings .pn-settings-primary:hover { background: #1d4836; }
+.pn-settings-success { display: inline-flex; align-items: center; gap: 6px; color: var(--ps-green); font-size: 13px; }
+.pn-settings-danger-card { border-color: #ead9d4; }
+.pn-settings-danger-card .pn-settings-card-heading { margin-bottom: 18px; }
+.pn-settings-danger-icon { background: #f8ebe7; color: var(--ps-danger); }
+.pn-settings .pn-settings-danger { color: var(--ps-danger); background: #f8ebe7; border-color: #edcec7; }
+.pn-settings .pn-settings-danger:hover { background: #f4dcd6; }
+.pn-settings-footer { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--ps-muted); font-size: 12px; padding: 32px 0 8px; }
+.pn-settings-overlay { position: fixed; inset: 0; z-index: 100; background: #182b21a8; }
+.pn-settings-dialog { position: fixed; z-index: 101; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 28px; background: #fffefa; border: 1px solid #ead9d4; border-radius: 13px; box-shadow: 0 15px 50px #192a2540; }
+.pn-settings-dialog-title { margin: 0 28px 10px 0; font-size: 20px; font-weight: 650; line-height: 1.35; }
+.pn-settings-dialog-description { color: var(--ps-muted); margin: 0 0 22px; }
+.pn-settings-close { position: absolute; top: 15px; right: 15px; display: grid; place-items: center; color: var(--ps-muted); border: 0; border-radius: 5px; width: 32px; height: 32px; background: transparent; }
+.pn-settings-close:hover { background: #edf3eb; }
+.pn-settings-dialog-actions { justify-content: flex-end; }
+.pn-settings-dialog .pn-settings-secondary { color: var(--ps-ink); background: #edf2e6; }
+.pn-settings-dialog .pn-settings-secondary:hover { background: #e1eadb; }
+.pn-settings-dialog .pn-settings-danger-solid { color: #fff; background: var(--ps-danger); }
+.pn-settings-dialog .pn-settings-danger-solid:hover { background: #86312c; }
+.pn-settings-spinner { animation: pn-settings-spin .9s linear infinite; }
+@keyframes pn-settings-spin { to { transform: rotate(360deg); } }
+@media (max-width: 720px) {
+    .pn-settings-header-inner { padding: 14px 18px; }
+    .pn-settings-logo { font-size: 25px; }
+    .pn-settings-back { font-size: 13px; }
+    .pn-settings-container { padding: 27px 16px 16px; }
+    .pn-settings-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .pn-settings-sidebar { padding: 12px; }
+    .pn-settings-sidebar nav { display: flex; flex-wrap: wrap; }
+    .pn-settings .pn-settings-nav-item { width: auto; flex: 1 1 auto; padding: 10px; }
+    .pn-settings .pn-settings-logout { margin-top: 0; }
+    .pn-settings-card { padding: 21px 17px; }
+    .pn-settings-card-heading { gap: 10px; }
+    .pn-settings-card-heading h2 { font-size: 18px; }
+}
+@media (max-width: 380px) {
+    .pn-settings-header-inner { padding-inline: 12px; }
+    .pn-settings-logo { font-size: 22px; }
+    .pn-settings-dialog { padding: 22px 18px; }
+    .pn-settings-dialog-actions { justify-content: stretch; }
+    .pn-settings-dialog-actions button { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .pn-settings-spinner { animation: none; } .pn-settings-button { transition: none; } }
