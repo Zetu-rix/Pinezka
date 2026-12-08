@@ -100,6 +100,31 @@ export default function Pinezka({
     const [suggestedName, setSuggestedName] = useState('');
     const [mode, setMode] = useState<'browse' | 'place' | 'route'>('browse');
     const [draft, setDraft] = useState<Coordinate[]>([]);
+    const [routingMode, setRoutingMode] = useState<'straight' | 'driving'>('straight');
+    const [roadBusy, setRoadBusy] = useState(false);
+    const roadRequest = useRef(0);
+    const [road, setRoad] = useState<{ key: string; geometry: Coordinate[]; distance_m: number } | null>(null);
+    const roadKey = JSON.stringify(draft);
+    const roadReady = routingMode === 'straight' || road?.key === roadKey;
+    async function calculateRoad() {
+        const requestId = ++roadRequest.current;
+        const key = JSON.stringify(draft);
+        setRoadBusy(true);
+        try {
+            const result = await collectionRequest<{ geometry: Coordinate[]; distance_m: number }>('/pinezka/road-route', 'POST', { points: draft });
+            if (requestId === roadRequest.current) setRoad({ ...result, key });
+        } catch (error) {
+            if (requestId === roadRequest.current) notice(error instanceof Error ? error.message : 'Nie udało się wyznaczyć trasy.');
+        } finally {
+            if (requestId === roadRequest.current) setRoadBusy(false);
+        }
+    }
+    function resetRoad() {
+        roadRequest.current++;
+        setRoadBusy(false);
+        setRoad(null);
+        setRoutingMode('straight');
+    }
     const [modal, setModal] = useState<'place' | 'route' | null>(null);
     const [editing, setEditing] = useState<Place | null>(null);
     const [editingTrail, setEditingTrail] = useState<Trail | null>(null);
@@ -190,6 +215,7 @@ export default function Pinezka({
     );
     const shownTrails = data.trails.filter((t) => t.name.toLocaleLowerCase('pl').includes(query.toLocaleLowerCase('pl')));
     function begin(kind: 'place' | 'route') {
+        resetRoad();
         setSuggestedName('');
         setFoundLocation(null);
         setEditingTrail(null);
@@ -203,6 +229,7 @@ export default function Pinezka({
         setTab(kind === 'place' ? 'places' : 'trails');
     }
     function cancel() {
+        resetRoad();
         setSuggestedName('');
         setEditingTrail(null);
         setRouteName('');
@@ -227,6 +254,9 @@ export default function Pinezka({
         }
     }
     function editTrail(trail: Trail) {
+        resetRoad();
+        setRoutingMode(trail.routingMode ?? 'straight');
+        if (trail.geometry) setRoad({ key: JSON.stringify(trail.points), geometry: trail.geometry, distance_m: trail.distanceM ?? 0 });
         setEditing(null);
         setSelected(null);
         setEditingTrail(trail);
@@ -270,7 +300,8 @@ export default function Pinezka({
             notice(serverMode ? 'Miejsce zapisane na Twoim koncie.' : 'Miejsce zapisane w tej przeglądarce.');
         } else {
             if (draft.length < 2) return;
-            const trail: Trail = { ...editingTrail, id: editingTrail?.id || createId(), name: title, description, points: draft };
+            if (!roadReady || roadBusy) { notice('Najpierw wyznacz trasę po drogach dla aktualnych punktów.'); return; }
+            const trail: Trail = { ...editingTrail, id: editingTrail?.id || createId(), name: title, description, points: draft, routingMode, geometry: routingMode === 'driving' ? road?.geometry : null, distanceM: routingMode === 'driving' ? road?.distance_m : null };
             if (
                 !(await persist({
                     ...data,
@@ -473,7 +504,25 @@ export default function Pinezka({
                             </>
                         )}
                         <div className="pn-items">
-                            {mode === 'route' && <RouteEditor points={draft} onChange={setDraft} onFocus={setFocus} />}
+                            {mode === 'route' && <>
+                                <div className="pn-road-options">
+                                    <label>Sposób tworzenia trasy
+                                        <select value={routingMode} onChange={(e) => setRoutingMode(e.target.value as 'straight' | 'driving')}>
+                                            <option value="straight">Proste odcinki</option>
+                                            {serverMode && <option value="driving">Po drogach — samochód</option>}
+                                        </select>
+                                    </label>
+                                    {routingMode === 'driving' && <>
+                                        <p>Do 25 punktów. Wyznaczanie wysyła ich współrzędne do OSRM. Trasa samochodowa.</p>
+                                        <button className="pn-primary" onClick={() => void calculateRoad()} disabled={roadBusy || draft.length < 2 || draft.length > 25}>
+                                            {roadBusy ? 'Wyznaczanie…' : 'Wyznacz po drogach'}
+                                        </button>
+                                        <p role="status">{roadReady && road ? `${(road.distance_m / 1000).toFixed(2)} km · trasa gotowa do zapisu` : 'Po zmianie punktów wyznacz przebieg ponownie.'}</p>
+                                        <small>Routing: <a href="https://project-osrm.org/" target="_blank" rel="noreferrer">OSRM</a> · dane OpenStreetMap</small>
+                                    </>}
+                                </div>
+                                <RouteEditor points={draft} onChange={setDraft} onFocus={setFocus} />
+                            </>}
                             {tab === 'places' &&
                                 shownPlaces.map((place, index) => {
                                     const Icon = categoryIcons[place.category];
@@ -522,7 +571,7 @@ export default function Pinezka({
                                             </span>
                                             <h3>{trail.name}</h3>
                                             <p>{trail.description || 'Twoja własna droga.'}</p>
-                                            <small>{trail.points.length} pkt · odcinki proste</small>
+                                            <small>{trail.points.length} pkt · {trail.routingMode === 'driving' ? `po drogach${trail.distanceM != null ? ` · ${(trail.distanceM / 1000).toFixed(2)} km` : ''}` : 'odcinki proste'}</small>
                                         </button>
                                         <button className="pn-text-button" onClick={() => editTrail(trail)} disabled={saving}>
                                             <Pencil size={14} />
@@ -613,6 +662,7 @@ export default function Pinezka({
                                     focus={focus}
                                     found={foundLocation}
                                     draft={draft}
+                                    draftGeometry={routingMode === 'driving' ? (road?.key === roadKey ? road.geometry : []) : undefined}
                                     picking={mode !== 'browse' && !modal}
                                     onPick={pick}
                                     onSelect={selectPlace}
@@ -681,7 +731,7 @@ export default function Pinezka({
                                             >
                                                 <Undo2 size={17} />
                                             </button>
-                                            <button className="pn-primary" disabled={draft.length < 2} onClick={() => setModal('route')}>
+                                            <button className="pn-primary" disabled={draft.length < 2 || !roadReady || roadBusy} onClick={() => setModal('route')}>
                                                 <Check size={16} />
                                                 Zapisz
                                             </button>
@@ -790,7 +840,7 @@ export default function Pinezka({
                         </DialogTitle>
                         <p>
                             {modal === 'route'
-                                ? `${draft.length} punktów połączonych prostymi odcinkami.`
+                                ? routingMode === 'driving' ? `${draft.length} punktów · po drogach · ${((road?.distance_m ?? 0) / 1000).toFixed(2)} km` : `${draft.length} punktów połączonych prostymi odcinkami.`
                                 : 'Nadaj pinezce nazwę i dodaj coś od siebie.'}
                         </p>
                         <form key={editing?.id || editingTrail?.id || modal} onSubmit={save}>

@@ -20,6 +20,9 @@ export interface Place {
     sharedWith?: Person[];
 }
 export interface Trail {
+    routingMode?: 'straight' | 'driving';
+    geometry?: Coordinate[] | null;
+    distanceM?: number | null;
     id: string;
     name: string;
     description: string;

@@ -13,6 +13,7 @@ Route::get('/', function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::prefix('pinezka')->group(function () {
+        Route::post('road-route', \App\Http\Controllers\RoadRouteController::class)->middleware('throttle:30,1');
         Route::post('geocode', GeocodeController::class)->middleware('throttle:30,1');
         Route::get('friends', [FriendshipController::class, 'index']);
         Route::get('users', [FriendshipController::class, 'search'])->middleware('throttle:60,1');

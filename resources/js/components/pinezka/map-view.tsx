@@ -10,6 +10,7 @@ interface Props {
     selected: string | null;
     focus: Coordinate | null;
     draft: Coordinate[];
+    draftGeometry?: Coordinate[];
     picking: boolean;
     onPick: (point: Coordinate) => void;
     onSelect: (id: string) => void;
@@ -33,7 +34,7 @@ export default function MapView(props: Props) {
     return (
         <MapContainer center={[52.231, 21.022]} zoom={13} zoomControl={false} className={props.picking ? 'pinezka-map picking' : 'pinezka-map'}>
             <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Routing: <a href="https://project-osrm.org/">OSRM</a>'
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 eventHandlers={{ tileerror: () => props.onError('Nie udało się pobrać fragmentu mapy. Sprawdź połączenie z internetem.') }}
             />
@@ -64,7 +65,7 @@ export default function MapView(props: Props) {
                 </Marker>
             ))}
             {props.trails.map((trail) => (
-                <Polyline key={trail.id} positions={trail.points} pathOptions={{ color: '#45745c', weight: 4, dashArray: '8 8', opacity: 0.85 }}>
+                <Polyline key={trail.id} positions={trail.geometry ?? trail.points} pathOptions={{ color: '#45745c', weight: 4, dashArray: '8 8', opacity: 0.85 }}>
                     <Tooltip>{trail.name}</Tooltip>
                 </Polyline>
             ))}
@@ -77,7 +78,7 @@ export default function MapView(props: Props) {
                     <Tooltip>{props.found.name.split(',')[0]}</Tooltip>
                 </CircleMarker>
             )}
-            {props.draft.length > 0 && <Polyline positions={props.draft} pathOptions={{ color: '#cf7946', weight: 4 }} />}
+            {props.draft.length > 0 && <Polyline positions={props.draftGeometry ?? props.draft} pathOptions={{ color: '#cf7946', weight: 4 }} />}
             {props.draft.map((point, index) => (
                 <Marker
                     key={index}

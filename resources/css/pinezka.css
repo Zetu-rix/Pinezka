@@ -1698,3 +1698,9 @@
         animation: none;
     }
 }
+
+.pn-road-options { padding: 16px; border-bottom: 1px solid #dfe5df; }
+.pn-road-options label { display: grid; gap: 8px; font-weight: 600; }
+.pn-road-options select { width: 100%; padding: 10px; border: 1px solid #b9cbbd; border-radius: 8px; background: white; color: #233d2c; }
+.pn-road-options p { font-size: 12px; margin: 10px 0; line-height: 1.5; }
+.pn-road-options small { font-size: 11px; }
